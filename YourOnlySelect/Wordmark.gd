@@ -6,10 +6,10 @@ extends Control
 # Uses the mod author's wordmark image when there is one, otherwise the
 # character's name in a big version of the game font.
 
-const CREAM = Color("f3ead8")
 const SHADOW = Color(0, 0, 0, 0.6)
 
 var align_right = false
+var player_color = Color.white
 var slide_from = -230.0 # x offset the wordmark slides in from (P1 left, P2 right)
 var big_font = null
 
@@ -119,14 +119,14 @@ func _build(texture, text, colored):
 		var x = rect_size.x - w if align_right else 0.0
 		var y = rect_size.y - h
 		holder.add_child(_image(texture, Vector2(x + 2, y + 2), Vector2(w, h), SHADOW))
-		holder.add_child(_image(texture, Vector2(x, y), Vector2(w, h), Color.white if colored else CREAM))
+		holder.add_child(_image(texture, Vector2(x, y), Vector2(w, h), Color.white if colored else player_color))
 	else:
 		var l = Label.new()
 		l.mouse_filter = MOUSE_FILTER_IGNORE
 		l.text = text.to_upper()
 		if big_font != null:
 			l.add_font_override("font", big_font)
-		l.add_color_override("font_color", CREAM)
+		l.add_color_override("font_color", player_color)
 		l.add_color_override("font_color_shadow", SHADOW)
 		l.add_constant_override("shadow_offset_x", 2)
 		l.add_constant_override("shadow_offset_y", 2)

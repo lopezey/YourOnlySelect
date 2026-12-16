@@ -1,14 +1,8 @@
 # Your Only Select
 
-A client-side mod for **Your Only Move Is HUSTLE** that reworks the character select screen.
+I absolutely love the new character art banners, but I hated how much of that artwork was covered by the character select screen. So I decided to make this mod!
 
-- **Roster in a center column.** The character grid moves into a column under the match settings, so both fighters' select art stays visible.
-- **Wordmarks.** A picked character's name slides in under their art, as a big wordmark. Mod authors can ship their own wordmark image (see below).
-- **Change your pick (local matches).** Click a fighter's side to deselect them: their art and wordmark slide away and that player picks again. GO lights up once both have picked.
-- **Readable tiles.** Equal-size tiles with the character's portrait, names trimmed with `..` when they don't fit (hover a tile to scroll the full name), and 1P / 2P tags on picked characters.
-- **Fighter sides.** "P1" / "P2" sit above the ring, the in-game sprite shows in the ring when a character has no select art, and the styles buttons move to the bottom row (their menus open upward).
-
-Online play is unchanged apart from the layout: the mod is marked `client_side`, so it's left out of the match mod check, it never sends anything extra over the network, and your opponent's pick is never shown early.
+**Your Only Select** reworks the character select screen in **Your Only Move Is HUSTLE** so you can see both fighters' art, use custom wordmarks, and **RESELECT** your character in local matches.
 
 ## Install
 
@@ -18,32 +12,39 @@ Online play is unchanged apart from the layout: the mod is marked `client_side`,
 
 `python tools/pack_mod.py <path to mods folder>` builds the zip and copies it there in one step.
 
+## Features
+
+- **Roster in a center column.** The character grid sits under the match settings, so both fighters' select art stays visible.
+- **Wordmarks.** A picked character's name slides in under their art in their player's color. Character authors can ship a custom logo too.
+- **Change your pick (local matches).** Click a fighter's side to deselect them. Their art and wordmark slide away and that player can pick again.
+- **Readable tiles.** Every tile is the same size and shows the character's portrait. Long names are trimmed with `..` (hover to scroll the full name), and picked characters get 1P / 2P tags.
+- **Tidier sides.** P1 / P2 sit above the ring, with the styles buttons along the bottom.
+
 ## Mod Options
 
-**Mod Options → Your Only Select**
+Open **Mod Options → Your Only Select**. Changes apply right away on the character select screen.
 
-| Setting | Values | Default |
-|---|---|---|
-| Roster columns | 2-4 | 4 |
-| Portrait opacity (%) | 0-100 | 70 |
-| Portrait framing | Fit to tile / Legacy | Fit to tile |
+- **Roster columns** range from 2 to 4 and default to 4.
+- **Portrait opacity** ranges from 0 to 100% and defaults to 70%.
+- **Portrait framing** defaults to **Fit to tile**, which trims empty space around the portraits. **Legacy** uses each portrait's original size and spacing.
 
-- **Fit to tile**: every portrait is trimmed to the figure and scaled to fill its tile, so they all line up.
-- **Legacy**: portraits are drawn at their real pixel size with their author's own spacing, like the game's original buttons.
+## Online
 
-Changes apply right away on the character select screen.
+Should work online! It's client-side, so your opponent doesn't need it. Online picks stay hidden until the match starts.
 
 ## For character mod authors
 
-Put these PNGs next to your character's `.tscn` (the scene you pass to `addCustomChar`). `<Scene>` is the scene's file name without `.tscn`; the plain names work when the folder holds one character.
+You can give your fighter a custom name logo and roster portrait. Put the PNGs next to the `.tscn` file you pass to `addCustomChar`.
 
-| File | Used for |
-|---|---|
-| `<Scene>_wordmark.png` or `wordmark.png` | The wordmark under your character's art. Drawn in one cream colour so every mod's wordmarks match; use white artwork on a transparent background. Scaled to fit 178×40, keeping its shape. |
-| `<Scene>_wordmark_color.png` or `wordmark_color.png` | Same, but keeps your own colours. |
-| `<Scene>_tile.png` or `tile.png` | The portrait on your roster tile in **Fit to tile** framing. Drawn whole and scaled into the tile, so you choose the crop and pose. Without it, your normal portrait is trimmed automatically. |
+If your scene is `MyFighter.tscn`, use the matching filenames below.
 
-Characters without a wordmark image get their name in big text instead.
+- **`MyFighter_wordmark.png`** uses the player's color (P1 purple or P2 red). Use white artwork on a transparent background.
+- **`MyFighter_wordmark_color.png`** keeps your original colors. If you include both versions, this one wins.
+- **`MyFighter_tile.png`** is the roster portrait in **Fit to tile** mode. The mod shows the whole PNG, so you can choose the crop yourself.
+
+Both wordmark versions scale to fit a 178 × 40 box. If the folder contains just one fighter, you can use the shorter names `wordmark.png`, `wordmark_color.png`, and `tile.png`. Files named after the scene take priority over the shorter names.
+
+All three files are optional. By default, the mod shows the fighter's name in the player's color and uses their regular portrait.
 
 ## Compatibility notes
 

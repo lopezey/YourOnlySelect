@@ -81,6 +81,7 @@ func _cc_build():
 
 		var mark = Wordmark.new()
 		mark.align_right = p == 2
+		mark.player_color = ST.player_color(p)
 		mark.slide_from = -230.0 if p == 1 else 230.0
 		mark.big_font = big_font
 		add_child(mark)
