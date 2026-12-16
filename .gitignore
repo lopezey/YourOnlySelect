@@ -1,0 +1,7 @@
+# built mod
+*.zip
+
+# local working files
+.superpowers/
+CSSLayoutTest/
+docs/
