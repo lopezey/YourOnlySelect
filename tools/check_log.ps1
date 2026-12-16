@@ -1,4 +1,4 @@
-# Print YourOnlyPick lines and script errors that point into the mod.
+# Print YourOnlySelect lines and script errors that point into the mod.
 $log = Join-Path $env:APPDATA "YourOnlyMoveIsHUSTLE\logs\godot.log"
 $lines = Get-Content $log
 "log written: " + (Get-Item $log).LastWriteTime
@@ -6,8 +6,8 @@ $hits = 0
 for ($i = 0; $i -lt $lines.Count; $i++) {
     $l = $lines[$i]
     $next = if ($i + 1 -lt $lines.Count) { $lines[$i + 1] } else { "" }
-    if ($l -match "YourOnlyPick" -or (($l -match "SCRIPT ERROR|ERROR:") -and ($next -match "res://YourOnlyPick/"))) {
-        $l; if ($next -match "res://YourOnlyPick/") { $next }
+    if ($l -match "YourOnlySelect" -or (($l -match "SCRIPT ERROR|ERROR:") -and ($next -match "res://YourOnlySelect/"))) {
+        $l; if ($next -match "res://YourOnlySelect/") { $next }
         $hits++
     }
 }

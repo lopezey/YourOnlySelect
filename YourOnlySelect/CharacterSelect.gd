@@ -1,17 +1,17 @@
 extends "res://ui/CSS/CharacterSelect.gd"
 
-# Your Only Pick
+# Your Only Select
 # - Moves the roster into a column between the two fighters and
 #   restyles the buttons the game creates (it never replaces them, so other
 #   mods' buttons, the search box and Random keep working).
 # - Each fighter's side: "P1"/"P2" on top, styles buttons at the bottom, and
 #   the character's wordmark animating in under their art.
 # - Local matches: click a fighter's side to deselect that pick.
-# - Mod Options > Your Only Pick: roster columns (2-4), portrait opacity.
+# - Mod Options > Your Only Select: roster columns (2-4), portrait opacity.
 
-const ST = preload("res://YourOnlyPick/Style.gd")
-const TD = preload("res://YourOnlyPick/TileDecor.gd")
-const Wordmark = preload("res://YourOnlyPick/Wordmark.gd")
+const ST = preload("res://YourOnlySelect/Style.gd")
+const TD = preload("res://YourOnlySelect/TileDecor.gd")
+const Wordmark = preload("res://YourOnlySelect/Wordmark.gd")
 
 const TILE_HEIGHT = 34
 # the center column, centred on the screen (x 196-444)
@@ -22,7 +22,7 @@ const DEFAULT_COLUMNS = 4
 const DEFAULT_OPACITY = 70
 const FRAMING_FIT = 0     # Mod Options "Portrait framing" index
 const FRAMING_LEGACY = 1
-const OPTIONS_PAGE = "YourOnlyPick"
+const OPTIONS_PAGE = "YourOnlySelect"
 const READY_TEXT = "READY - CLICK A SIDE TO CHANGE"
 # each side's wordmark box, from the screen edge to just short of the column
 const WORDMARK_BOX = Vector2(178, 40)

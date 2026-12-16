@@ -1,4 +1,4 @@
-# Your Only Pick
+# Your Only Select
 
 A client-side mod for **Your Only Move Is HUSTLE** that reworks the character select screen.
 
@@ -12,15 +12,15 @@ Online play is unchanged apart from the layout: the mod is marked `client_side`,
 
 ## Install
 
-1. Build the zip: `python tools/pack_mod.py` (creates `YourOnlyPick.zip`), or zip the `YourOnlyPick` folder yourself so the zip contains the folder.
-2. Put `YourOnlyPick.zip` in the game's `mods` folder (for Steam: `steamapps/common/YourOnlyMoveIsHUSTLE/mods`).
+1. Build the zip: `python tools/pack_mod.py` (creates `YourOnlySelect.zip`), or zip the `YourOnlySelect` folder yourself so the zip contains the folder.
+2. Put `YourOnlySelect.zip` in the game's `mods` folder (for Steam: `steamapps/common/YourOnlyMoveIsHUSTLE/mods`).
 3. Turn mods on in the game and restart it.
 
 `python tools/pack_mod.py <path to mods folder>` builds the zip and copies it there in one step.
 
 ## Mod Options
 
-**Mod Options → Your Only Pick**
+**Mod Options → Your Only Select**
 
 | Setting | Values | Default |
 |---|---|---|

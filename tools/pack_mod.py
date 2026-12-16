@@ -1,4 +1,4 @@
-"""Build YourOnlyPick.zip from the YourOnlyPick/ folder.
+"""Build YourOnlySelect.zip from the YourOnlySelect/ folder.
 
 Usage:
     python tools/pack_mod.py                 # just build the zip
@@ -8,7 +8,7 @@ import os, shutil, sys, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-NAME = "YourOnlyPick"
+NAME = "YourOnlySelect"
 
 src = os.path.join(ROOT, NAME)
 out = os.path.join(ROOT, NAME + ".zip")

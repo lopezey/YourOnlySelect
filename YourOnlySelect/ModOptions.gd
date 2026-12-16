@@ -1,13 +1,13 @@
 extends "res://SoupModOptions/ModOptions.gd"
 
-# Adds a "Your Only Pick" page to the game's Mod Options menu.
-# CharacterSelect.gd reads the values from menu.menus["YourOnlyPick"].
+# Adds a "Your Only Select" page to the game's Mod Options menu.
+# CharacterSelect.gd reads the values from menu.menus["YourOnlySelect"].
 
-const MENU_NAME = "YourOnlyPick"
+const MENU_NAME = "YourOnlySelect"
 
 
 func _ready():
-	var m = generate_menu(MENU_NAME, "Your Only Pick")
+	var m = generate_menu(MENU_NAME, "Your Only Select")
 	m.add_label("cc_lbl", "Character select")
 	m.add_number_spinbox("columns", "Roster columns", 4, {"min_value": 2, "max_value": 4})
 	m.add_number_slider("portrait_opacity", "Portrait opacity (%)", 70, {"min_value": 0, "max_value": 100})
@@ -29,13 +29,13 @@ func _cc_window_visibility():
 
 
 # Mod Options connects these for every page; nothing to do on ours.
-func _YourOnlyPick_opened(_node):
+func _YourOnlySelect_opened(_node):
 	pass
 
 
-func _YourOnlyPick_closed(_node):
+func _YourOnlySelect_closed(_node):
 	pass
 
 
-func _YourOnlyPick_late_init(_node):
+func _YourOnlySelect_late_init(_node):
 	pass
