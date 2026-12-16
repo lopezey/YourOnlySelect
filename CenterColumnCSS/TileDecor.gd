@@ -61,9 +61,9 @@ static func old_style(button: Button) -> void:
 	button.add_child(_tag("CCTag2", "2P", ST.P2_COLOR, true))
 
 
-# Place the figure: nearly-square tiles (4 columns) get it centred behind the
-# name; wider tiles (2-3 columns) get it centred in a square on the left, like
-# the game's old wide buttons. alpha is the Mod Options opacity.
+# Place the figure in a square on the left of the tile, like the game's old
+# wide buttons (every column count since the column was widened; a nearly
+# square tile would get the whole tile). alpha is the Mod Options opacity.
 # fit: scaled to fill that slot (Fit framing); otherwise drawn at its real
 # pixel size as its author framed it, cropped by the tile (Legacy framing).
 static func layout_figure(button: Button, figure: Texture, tile: Vector2, alpha: float, fit: bool) -> void:

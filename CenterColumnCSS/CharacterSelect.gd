@@ -183,10 +183,17 @@ func _layout_display(d, p):
 		free.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		d.add_child(free)
 		d.move_child(free, 0)
+		# the game hides/shows a display's direct children (set_enabled): carry
+		# the nodes' current visibility over to the holder, which is now the
+		# direct child, and show the nodes themselves
+		var label_node = d.get_node_or_null("PlayerLabel")
+		if label_node != null:
+			free.visible = label_node.visible
 		for n in ["PlayerLabel", "CharacterPortrait"]:
 			var node = d.get_node_or_null(n)
 			if node == null:
 				continue
+			node.show()
 			d.remove_child(node)
 			free.add_child(node)
 			# moving it drops it from the display's %unique names: register it again
@@ -343,6 +350,8 @@ func _cc_figure(button, fit):
 # image can't be read.
 func _cc_trimmed(base, region, fallback):
 	var r = region if typeof(region) == TYPE_RECT2 else Rect2(Vector2.ZERO, base.get_size())
+	if r.size.x < 1 or r.size.y < 1: # a 0-size region means "the whole texture"
+		r = Rect2(Vector2.ZERO, base.get_size())
 	var img = base.get_data()
 	if img == null or img.get_width() <= 0 or img.get_height() <= 0:
 		return fallback
@@ -350,6 +359,8 @@ func _cc_trimmed(base, region, fallback):
 		img.decompress()
 	# the image can be smaller than the texture (texture cap): scale rects
 	var k = img.get_size() / base.get_size()
+	if r.size.x * k.x < 1 or r.size.y * k.y < 1:
+		return fallback
 	var used = img.get_rect(Rect2(r.position * k, r.size * k)).get_used_rect()
 	if used.size.x <= 0 or used.size.y <= 0:
 		return fallback
@@ -464,11 +475,13 @@ func _refresh_sides():
 			var wm = _cc_wordmark(b)
 			mark.show_mark(b.name, wm[0], _cc_display_name(b), wm[1])
 
+		# The side always takes the mouse (clicks do nothing when it can't be
+		# deselected): switching it to ignore while hovered meant the game never
+		# saw the mouse leave, so the hint stuck on after the next pick.
 		var clickable = singleplayer and _has_pick(p) and not currentlyLoading
 		var side = _sides[p]
-		var filter = Control.MOUSE_FILTER_STOP if clickable else Control.MOUSE_FILTER_IGNORE
-		if side.mouse_filter != filter:
-			side.mouse_filter = filter
+		if side.mouse_filter != Control.MOUSE_FILTER_STOP:
+			side.mouse_filter = Control.MOUSE_FILTER_STOP
 		var hovered = clickable and side.is_hovered()
 		mark.set_state(hovered, false)
 		if _hints[p].visible != hovered:
@@ -588,7 +601,8 @@ func _place_on_ring(p):
 		var spos = c - SPRITE_SIZE / 2
 		if sprite.rect_global_position != spos:
 			sprite.rect_global_position = spos
-		var want = not _has_select_art(p) and (_has_pick(p) or current_player == p)
+		# online, the opponent's pick is stored early: _visible_pick_name hides it
+		var want = not _has_select_art(p) and (_visible_pick_name(p) != "" or current_player == p)
 		if sprite.visible != want:
 			sprite.visible = want
 
@@ -622,7 +636,8 @@ func _slide_art_away(p):
 		return
 	var player = $SelectionArt.get_node_or_null("%LeftAnimPlayer" if p == 1 else "%RightAnimPlayer")
 	if player != null and player.is_playing():
-		player.stop(false)
+		player.stop(true) # so the next reveal plays from its start
+	BorderManager.set_border_color(p, BorderManager.menu_color)
 	_art_tween.remove(offset, "rect_position:x")
 	_art_tween.interpolate_property(offset, "rect_position:x", offset.rect_position.x, ART_HIDDEN_X[p], 0.25, Tween.TRANS_BACK, Tween.EASE_IN)
 	_art_tween.start()
@@ -642,12 +657,30 @@ func _cc_menu_upward(d, menu_prop, items_prop, button):
 	var items = d.get(items_prop)
 	if menu == null or items == null or not menu.visible:
 		return
-	var h = d._menu_item_height() if d.has_method("_menu_item_height") else 14
-	var content_height = items.get_child_count() * (h + 2)
+	if not d.has_method("_menu_item_height") or not d.has_method("_menu_width"):
+		return
+	# same sizing as the game's CharacterDisplay._place_menu, but measured
+	# against the space above the button: the game measured the (nearly empty)
+	# space below, shrank the items for a scrollbar the list doesn't need, and
+	# left a gap on the right
+	var screen = d.get_viewport().get_visible_rect().size
+	var width = d._menu_width(items, screen)
+	var h = d._menu_item_height()
+	var count = items.get_child_count()
+	var content_height = count * (h + 2)
 	var above = button.rect_global_position.y - 2
-	var height = min(content_height, max(h + 2, above - 6.0))
+	var max_height = max(h + 2, above - 10.0)
+	var item_width = width - 6.0
+	if content_height > max_height:
+		item_width -= 10.0
 	var scroll = items.get_parent()
-	scroll.rect_min_size = Vector2(scroll.rect_min_size.x, height)
+	scroll.rect_min_size = Vector2(width - 2.0, min(content_height, max_height))
+	items.rect_min_size = Vector2(item_width, content_height)
+	menu.rect_size = Vector2.ZERO
 	menu.rect_size = menu.get_combined_minimum_size()
+	for i in range(count):
+		var item = items.get_child(i)
+		item.rect_size = Vector2(item_width, h)
+		item.rect_position = Vector2(2.0, i * (h + 2))
 	var layer = menu.get_parent()
 	menu.rect_position.y = above - menu.rect_size.y - layer.rect_global_position.y
