@@ -1,13 +1,13 @@
 extends "res://SoupModOptions/ModOptions.gd"
 
-# Adds a "Center Column CSS" page to the game's Mod Options menu.
-# CharacterSelect.gd reads the values from menu.menus["CenterColumnCSS"].
+# Adds a "Your Only Pick" page to the game's Mod Options menu.
+# CharacterSelect.gd reads the values from menu.menus["YourOnlyPick"].
 
-const MENU_NAME = "CenterColumnCSS"
+const MENU_NAME = "YourOnlyPick"
 
 
 func _ready():
-	var m = generate_menu(MENU_NAME, "Center Column CSS")
+	var m = generate_menu(MENU_NAME, "Your Only Pick")
 	m.add_label("cc_lbl", "Character select")
 	m.add_number_spinbox("columns", "Roster columns", 4, {"min_value": 2, "max_value": 4})
 	m.add_number_slider("portrait_opacity", "Portrait opacity (%)", 70, {"min_value": 0, "max_value": 100})
@@ -29,13 +29,13 @@ func _cc_window_visibility():
 
 
 # Mod Options connects these for every page; nothing to do on ours.
-func _CenterColumnCSS_opened(_node):
+func _YourOnlyPick_opened(_node):
 	pass
 
 
-func _CenterColumnCSS_closed(_node):
+func _YourOnlyPick_closed(_node):
 	pass
 
 
-func _CenterColumnCSS_late_init(_node):
+func _YourOnlyPick_late_init(_node):
 	pass

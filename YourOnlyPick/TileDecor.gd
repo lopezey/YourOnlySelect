@@ -5,7 +5,7 @@ extends Reference
 # for modded characters, instead of CharPortraitButton's bright portrait),
 # plus small 1P / 2P tags so picks show in the grid.
 
-const ST = preload("res://CenterColumnCSS/Style.gd")
+const ST = preload("res://YourOnlyPick/Style.gd")
 
 const NAME_PAD = 2.0        # space kept free at each side of the name
 const SCROLL_SPEED = 30.0   # px per second when a hovered name scrolls
