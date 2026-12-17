@@ -23,6 +23,7 @@ const DEFAULT_OPACITY = 70
 const FRAMING_FIT = 0     # Mod Options "Portrait framing" index
 const FRAMING_LEGACY = 1
 const OPTIONS_PAGE = "YourOnlySelect"
+const FAVORITES_PATH = "user://your_only_select_favorites.json"
 const READY_TEXT = "READY - CLICK A SIDE TO CHANGE"
 # each side's wordmark box, from the screen edge to just short of the column
 const WORDMARK_BOX = Vector2(178, 40)
@@ -45,6 +46,9 @@ var _tile = Vector2(41, 34) # current tile size
 var _figures = {}    # character name (+ "|loaded") -> trimmed figure texture, or null
 var _wordmarks = {}  # character name -> [Texture or null, keep its own colours]
 var _player_font = null
+var _favorites = {}       # character name -> true (right-click a tile)
+var _favorites_loaded = false
+var _order_counter = 0    # each tile's original place in the grid, for sorting
 var _art_tween
 
 
@@ -103,6 +107,7 @@ func _cc_build():
 	bttContainer.add_constant_override("vseparation", 1)
 
 	_cc_ready = true
+	_apply_static_layout()
 
 
 # ---------- layout ----------
@@ -119,6 +124,13 @@ func _place(c, x, y, w, h):
 
 
 func _apply_layout():
+	_apply_static_layout()
+	_apply_tiles()
+
+
+# Everything except the roster tiles: placed as soon as the screen exists, so
+# the game's original layout never shows while mods are still loading.
+func _apply_static_layout():
 	# center column: no backing, like the original grid; kept clear of the
 	# arena rows above (end at y 154) and of GO below (starts at y 334)
 	var random_w = 58
@@ -156,6 +168,8 @@ func _apply_layout():
 	_place(_hints[1], 12, 322, WORDMARK_BOX.x, 10)
 	_place(_hints[2], 640 - 12 - WORDMARK_BOX.x, 322, WORDMARK_BOX.x, 10)
 
+
+func _apply_tiles():
 	# roster tiles: 2-4 columns (Mod Options), filling the column's width
 	var cols = _cc_columns()
 	var tile = Vector2(floor((GRID_WIDTH - (cols - 1)) / cols), TILE_HEIGHT)
@@ -168,7 +182,14 @@ func _apply_layout():
 			var fit = _cc_framing() == FRAMING_FIT
 			TD.layout_figure(b, _cc_figure(b, fit), tile, _cc_opacity() / 100.0, fit)
 			TD.layout_name(b, tile)
+			if not b.has_meta("cc_order"):
+				b.set_meta("cc_order", _order_counter)
+				_order_counter += 1
+			if not b.is_connected("gui_input", self, "_cc_tile_input"):
+				b.connect("gui_input", self, "_cc_tile_input", [b])
+			TD.set_favorite(b, _cc_is_favorite(b))
 	_tile = tile
+	_cc_sort_tiles()
 
 
 # "P1"/"P2" and the sprite are taken out of the display's stacked layout so
@@ -236,20 +257,40 @@ func init(singleplayer = true):
 	if _art_tween != null:
 		_art_tween.remove_all()
 	.init(singleplayer)
+	_cc_relayout_now()
+
+
+# The game rebuilds the roster here once modded characters are added.
+func createButtons():
+	.createButtons()
+	_cc_relayout_now()
+
+
+# Style freshly built tiles right away instead of on the next frame, so the
+# game's plain buttons never flash on screen.
+func _cc_relayout_now():
+	if _cc_ready and loaded_mods:
+		_apply_layout()
+		# taken after: favourites may have reordered the tiles
+		_layout_sig = _cc_layout_sig()
 
 
 func _process(delta):
 	if not _cc_ready or not loaded_mods or not is_visible_in_tree():
 		return
-	var count = bttContainer.get_child_count()
-	var last_id = bttContainer.get_child(count - 1).get_instance_id() if count > 0 else 0
-	var sig = "%d|%d|%d|%d|%d|%d" % [count, last_id, _cc_columns(), _cc_opacity(), _cc_framing(), loadedChars.size()]
-	if sig != _layout_sig:
-		_layout_sig = sig
+	if _cc_layout_sig() != _layout_sig:
 		_apply_layout()
+		_layout_sig = _cc_layout_sig()
 	_refresh_tiles(delta)
 	_refresh_sides()
 	_refresh_status()
+
+
+# Changes whenever the tiles need laying out again.
+func _cc_layout_sig():
+	var count = bttContainer.get_child_count()
+	var last_id = bttContainer.get_child(count - 1).get_instance_id() if count > 0 else 0
+	return "%d|%d|%d|%d|%d|%d" % [count, last_id, _cc_columns(), _cc_opacity(), _cc_framing(), loadedChars.size()]
 
 
 # A number from this mod's Mod Options page, or the default if it isn't there.
@@ -685,3 +726,69 @@ func _cc_menu_upward(d, menu_prop, items_prop, button):
 		item.rect_position = Vector2(2.0, i * (h + 2))
 	var layer = menu.get_parent()
 	menu.rect_position.y = above - menu.rect_size.y - layer.rect_global_position.y
+
+# ---------- favourites ----------
+
+func _cc_is_favorite(button):
+	_cc_load_favorites()
+	return _favorites.has(_cc_display_name(button))
+
+
+# Right-click a tile: favourite / unfavourite it. Favourites sit at the top.
+func _cc_tile_input(event, button):
+	if not (event is InputEventMouseButton) or not event.pressed or event.button_index != BUTTON_RIGHT:
+		return
+	_cc_load_favorites()
+	var key = _cc_display_name(button)
+	if _favorites.has(key):
+		_favorites.erase(key)
+	else:
+		_favorites[key] = true
+	_cc_save_favorites()
+	TD.set_favorite(button, _favorites.has(key))
+	_cc_sort_tiles()
+	button.accept_event()
+
+
+# Favourites first, then everyone else, each group in the game's own order.
+func _cc_sort_tiles():
+	var tiles = []
+	for b in bttContainer.get_children():
+		if b is Button and b.has_meta("cc_order"):
+			tiles.append(b)
+	tiles.sort_custom(self, "_cc_tile_before")
+	for i in range(tiles.size()):
+		if tiles[i].get_index() != i:
+			bttContainer.move_child(tiles[i], i)
+
+
+func _cc_tile_before(a, b):
+	var fa = _cc_is_favorite(a)
+	var fb = _cc_is_favorite(b)
+	if fa != fb:
+		return fa
+	return a.get_meta("cc_order") < b.get_meta("cc_order")
+
+
+func _cc_load_favorites():
+	if _favorites_loaded:
+		return
+	_favorites_loaded = true
+	var f = File.new()
+	if not f.file_exists(FAVORITES_PATH) or f.open(FAVORITES_PATH, File.READ) != OK:
+		return
+	var parsed = JSON.parse(f.get_as_text())
+	f.close()
+	if parsed.error == OK and parsed.result is Array:
+		for n in parsed.result:
+			_favorites[str(n)] = true
+
+
+func _cc_save_favorites():
+	var f = File.new()
+	if f.open(FAVORITES_PATH, File.WRITE) != OK:
+		return
+	var names = _favorites.keys()
+	names.sort()
+	f.store_string(JSON.print(names, "  "))
+	f.close()

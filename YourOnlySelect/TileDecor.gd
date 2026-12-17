@@ -57,6 +57,7 @@ static func old_style(button: Button) -> void:
 	button.set_meta("cc_trunc", false)
 	button.set_meta("cc_scroll", -1.0)
 
+	button.add_child(_star())
 	button.add_child(_tag("CCTag1", "1P", ST.P1_COLOR, false))
 	button.add_child(_tag("CCTag2", "2P", ST.P2_COLOR, true))
 
@@ -162,6 +163,41 @@ static func set_pick(button: Button, p1: bool, p2: bool) -> void:
 		t1.visible = p1
 	if t2.visible != p2:
 		t2.visible = p2
+
+
+# Gold star in the bottom-right corner of a favourite tile.
+static func set_favorite(button: Button, on: bool) -> void:
+	var star = button.get_node_or_null("CCStar")
+	if star != null and star.visible != on:
+		star.visible = on
+
+
+static func _star() -> Control:
+	var holder = Control.new()
+	holder.name = "CCStar"
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.anchor_left = 1.0
+	holder.anchor_top = 1.0
+	holder.anchor_right = 1.0
+	holder.anchor_bottom = 1.0
+	holder.margin_left = -9
+	holder.margin_top = -9
+	holder.add_child(_star_shape(4.5, 2.2, Color(0, 0, 0, 0.8)))
+	holder.add_child(_star_shape(3.5, 1.6, Color("ffd54a")))
+	holder.hide()
+	return holder
+
+
+static func _star_shape(outer: float, inner: float, color: Color) -> Polygon2D:
+	var poly = Polygon2D.new()
+	var points = PoolVector2Array()
+	for i in range(10):
+		var r = outer if i % 2 == 0 else inner
+		var a = -PI / 2 + i * PI / 5
+		points.append(Vector2(4.5, 4.5) + Vector2(cos(a), sin(a)) * r)
+	poly.polygon = points
+	poly.color = color
+	return poly
 
 
 static func _tag(node_name: String, text: String, color: Color, right: bool) -> Label:
