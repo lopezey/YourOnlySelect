@@ -24,6 +24,12 @@ const FRAMING_FIT = 0     # Mod Options "Portrait framing" index
 const FRAMING_LEGACY = 1
 const OPTIONS_PAGE = "YourOnlySelect"
 const FAVORITES_PATH = "user://your_only_select_favorites.json"
+const STATE_PATH = "user://your_only_select_state.json"
+# roster column heights: under the match rules (4 rows) or using the full
+# height when the rules are minimised or not shown (8 rows); rows are 34 + 1
+const GRID_BOTTOM = 313
+const ROWS_SHORT = 4
+const ROWS_TALL = 8
 const READY_TEXT = "READY - CLICK A SIDE TO CHANGE"
 # each side's wordmark box, from the screen edge to just short of the column
 const WORDMARK_BOX = Vector2(178, 40)
@@ -46,6 +52,10 @@ var _tile = Vector2(41, 34) # current tile size
 var _figures = {}    # character name (+ "|loaded") -> trimmed figure texture, or null
 var _wordmarks = {}  # character name -> [Texture or null, keep its own colours]
 var _player_font = null
+var _rules_min = false      # match rules minimised (saved in STATE_PATH)
+var _rules_pos = Vector2.ZERO  # where the rules sat before being minimised
+var _rules_btn
+var _tall_applied = -1      # roster height last laid out (0 short, 1 tall)
 var _favorites = {}       # character name -> true (right-click a tile)
 var _favorites_loaded = false
 var _order_counter = 0    # each tile's original place in the grid, for sorting
@@ -106,6 +116,12 @@ func _cc_build():
 	bttContainer.add_constant_override("hseparation", 1)
 	bttContainer.add_constant_override("vseparation", 1)
 
+	_rules_btn = Button.new()
+	_rules_btn.focus_mode = Control.FOCUS_NONE
+	add_child(_rules_btn)
+	_rules_btn.connect("pressed", self, "_cc_toggle_rules")
+	_cc_load_state()
+
 	_cc_ready = true
 	_apply_static_layout()
 
@@ -133,13 +149,28 @@ func _apply_layout():
 func _apply_static_layout():
 	# center column: no backing, like the original grid; kept clear of the
 	# arena rows above (end at y 154) and of GO below (starts at y 334)
+	# short: under the match rules; tall: rules minimised or not shown
+	var tall = _cc_roster_tall()
+	_tall_applied = 1 if tall else 0
+	var rows = ROWS_TALL if tall else ROWS_SHORT
+	var grid_h = rows * (TILE_HEIGHT + 1) - 1
+	var grid_y = GRID_BOTTOM - grid_h
+	var search_y = grid_y - 15
 	var random_w = 58
 	var search_w = COL_W - random_w - 4
-	_place(searchBar.line_edit, COL_X, 158, search_w, 12)
-	_place(searchBar.clear_button, COL_X + search_w - 42, 158, 41, 12)
-	_place(searchBar.random_button, COL_X + COL_W - random_w, 158, random_w, 12)
-	_place(searchBar.show_all_button, -200, 158, 61, 12)
-	_place(scroll_container, COL_X, 173, COL_W, 140) # exactly 4 rows of 34 + 1px gaps
+	_place(searchBar.line_edit, COL_X, search_y, search_w, 12)
+	_place(searchBar.clear_button, COL_X + search_w - 42, search_y, 41, 12)
+	_place(searchBar.random_button, COL_X + COL_W - random_w, search_y, random_w, 12)
+	_place(searchBar.show_all_button, -200, search_y, 61, 12)
+	_place(scroll_container, COL_X, grid_y, COL_W, grid_h)
+	# minimise button: beside the rules when open, a bar over the roster when minimised
+	_rules_btn.visible = game_settings_panel_container.visible
+	if _rules_min:
+		_rules_btn.text = "match rules  +"
+		_place(_rules_btn, COL_X, search_y - 15, COL_W, 12)
+	else:
+		_rules_btn.text = "-"
+		_cc_place_rules_button()
 	_place(selecting_label, COL_X, 318, COL_W, 10)
 	selecting_label.clip_text = true
 	_place(go_button, 280, 334, 80, 22)
@@ -276,7 +307,14 @@ func _cc_relayout_now():
 
 
 func _process(delta):
-	if not _cc_ready or not loaded_mods or not is_visible_in_tree():
+	if not _cc_ready or not is_visible_in_tree():
+		return
+	_cc_apply_rules()
+	if not _rules_min:
+		_cc_place_rules_button()
+	if (1 if _cc_roster_tall() else 0) != _tall_applied or _rules_btn.visible != game_settings_panel_container.visible:
+		_apply_static_layout()
+	if not loaded_mods:
 		return
 	if _cc_layout_sig() != _layout_sig:
 		_apply_layout()
@@ -284,6 +322,61 @@ func _process(delta):
 	_refresh_tiles(delta)
 	_refresh_sides()
 	_refresh_status()
+
+
+# ---------- minimisable match rules ----------
+
+# Tall roster when the rules are minimised, or when the game doesn't show them
+# (online guest, Steam lobbies, host after picking).
+func _cc_roster_tall():
+	return _rules_min or not game_settings_panel_container.visible
+
+
+func _cc_toggle_rules():
+	_rules_min = not _rules_min
+	_cc_apply_rules()
+	_apply_static_layout()
+	_cc_save_state()
+
+
+# Minimised = moved off screen, not hidden: the game shows and hides the rules
+# itself (online), so their visibility stays the game's.
+func _cc_apply_rules():
+	var panel = game_settings_panel_container
+	var off = panel.rect_position.y < -1000
+	if _rules_min and not off:
+		_rules_pos = panel.rect_position
+		panel.rect_position = Vector2(panel.rect_position.x, -5000)
+	elif not _rules_min and off:
+		panel.rect_position = _rules_pos
+
+
+# The "-" sits just right of the rules' top-right corner, wherever the game (or
+# Arena Loader, which moves and widens them) put them.
+func _cc_place_rules_button():
+	var r = game_settings_panel_container.get_global_rect()
+	var pos = Vector2(r.end.x + 2, r.position.y) - get_global_rect().position
+	if _rules_btn.rect_position != pos:
+		_place(_rules_btn, pos.x, pos.y, 14, 12)
+
+
+func _cc_load_state():
+	var f = File.new()
+	if not f.file_exists(STATE_PATH) or f.open(STATE_PATH, File.READ) != OK:
+		return
+	var parsed = JSON.parse(f.get_as_text())
+	f.close()
+	if parsed.error == OK and parsed.result is Dictionary:
+		var v = parsed.result.get("rules_minimised", false)
+		_rules_min = typeof(v) == TYPE_BOOL and v
+
+
+func _cc_save_state():
+	var f = File.new()
+	if f.open(STATE_PATH, File.WRITE) != OK:
+		return
+	f.store_string(JSON.print({"rules_minimised": _rules_min}, "  "))
+	f.close()
 
 
 # Changes whenever the tiles need laying out again.

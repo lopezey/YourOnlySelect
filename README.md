@@ -17,6 +17,7 @@ I absolutely love the new character art banners, but I hated how much of that ar
 - **Roster in a center column.** The character grid sits under the match settings, so both fighters' select art stays visible.
 - **Search bar.** The search bar above the roster is still there: start typing a name and the roster filters instantly, so you never have to scroll through a huge character list.
 - **Favourites.** Right-click a character to favourite it. Favourites get a gold star, are pinned to the top of the roster, and are saved between sessions. Right-click again to remove it.
+- **Minimizable match rules.** Click the **-** next to the match rules to minimize them: the roster grows to twice as many rows. Click **match rules +** to bring them back. Your choice is remembered.
 - **Wordmarks.** A picked character's name slides in under their art in their player's color. Character authors can ship a custom logo too.
 - **Change your pick (local matches).** Click a fighter's side to deselect them. Their art and wordmark slide away and that player can pick again.
 - **Readable tiles.** Every tile is the same size and shows the character's portrait. Long names are trimmed with `..` (hover to scroll the full name), and picked characters get 1P / 2P tags.
