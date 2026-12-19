@@ -2,7 +2,7 @@
 
 I absolutely love the new character art banners, but I hated how much of that artwork was covered by the character select screen. So I decided to make this mod!
 
-**Your Only Select** reworks the character select screen in **Your Only Move Is HUSTLE** so you can see both fighters' art, use custom wordmarks, favourite characters, and **RESELECT** your character in local matches.
+**Your Only Select** reworks the character select screen in **Your Only Move Is HUSTLE** so you can see both fighters' art, use custom wordmarks, favourite characters, filter the roster, and **RESELECT** your character in local matches.
 
 ## Install
 
@@ -17,6 +17,7 @@ I absolutely love the new character art banners, but I hated how much of that ar
 - **Roster in a center column.** The character grid sits under the match settings, so both fighters' select art stays visible.
 - **Search bar.** The search bar above the roster is still there: start typing a name and the roster filters instantly, so you never have to scroll through a huge character list.
 - **Favourites.** Right-click a character to favourite it. Favourites get a gold star, are pinned to the top of the roster, and are saved between sessions. Right-click again to remove it.
+- **Roster filter.** Click the button next to the search bar to switch between **All**, **Favorites**, **Base** and **Modded** characters. The button turns gold while some characters are filtered out. It works together with the search bar, and your choice is remembered.
 - **Minimizable match rules.** Click the **-** next to the match rules to minimize them: the roster grows to twice as many rows. Click **match rules +** to bring them back. Your choice is remembered.
 - **Wordmarks.** A picked character's name slides in under their art in their player's color. Character authors can ship a custom logo too.
 - **Change your pick (local matches).** Click a fighter's side to deselect them. Their art and wordmark slide away and that player can pick again.

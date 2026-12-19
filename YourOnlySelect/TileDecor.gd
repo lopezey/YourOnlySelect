@@ -21,6 +21,10 @@ static func old_style(button: Button) -> void:
 		var c = button.get_node_or_null(old)
 		if c != null:
 			c.hide()
+	# the game reloads the whole character each time its tile is shown, only to
+	# refresh the portrait hidden above: searching and filtering show tiles a lot
+	if button.is_connected("visibility_changed", button, "on_visibility_changed"):
+		button.disconnect("visibility_changed", button, "on_visibility_changed")
 	# CharPortraitButton swaps in its own see-through style: use the theme's again
 	button.add_stylebox_override("normal", null)
 

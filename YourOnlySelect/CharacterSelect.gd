@@ -7,11 +7,13 @@ extends "res://ui/CSS/CharacterSelect.gd"
 # - Each fighter's side: "P1"/"P2" on top, styles buttons at the bottom, and
 #   the character's wordmark animating in under their art.
 # - Local matches: click a fighter's side to deselect that pick.
+# - Filter button: show everyone, favorites, base or modded characters.
 # - Mod Options > Your Only Select: roster columns (2-4), portrait opacity.
 
 const ST = preload("res://YourOnlySelect/Style.gd")
 const TD = preload("res://YourOnlySelect/TileDecor.gd")
 const Wordmark = preload("res://YourOnlySelect/Wordmark.gd")
+const LateProcess = preload("res://YourOnlySelect/LateProcess.gd")
 
 const TILE_HEIGHT = 34
 # the center column, centred on the screen (x 196-444)
@@ -31,6 +33,15 @@ const GRID_BOTTOM = 313
 const ROWS_SHORT = 4
 const ROWS_TALL = 8
 const READY_TEXT = "READY - CLICK A SIDE TO CHANGE"
+# roster filter, in the order the button cycles; the keys are saved in STATE_PATH
+const FILTERS = ["all", "favorites", "base", "modded"]
+const FILTER_NAMES = {"all": "All", "favorites": "Favorites", "base": "Base", "modded": "Modded"}
+const FILTER_EMPTY = {
+	"all": "",
+	"favorites": "No favorites yet\nRight-click a character to add one",
+	"base": "No base characters",
+	"modded": "No modded characters",
+}
 # each side's wordmark box, from the screen edge to just short of the column
 const WORDMARK_BOX = Vector2(178, 40)
 # centre of the ring in each fighter's select-art background once it has slid
@@ -55,6 +66,9 @@ var _player_font = null
 var _rules_min = false      # match rules minimised (saved in STATE_PATH)
 var _rules_pos = Vector2.ZERO  # where the rules sat before being minimised
 var _rules_btn
+var _filter = "all"         # one of FILTERS (saved in STATE_PATH)
+var _filter_btn
+var _empty_label            # shown when the filter has nobody to show
 var _tall_applied = -1      # roster height last laid out (0 short, 1 tall)
 var _favorites = {}       # character name -> true (right-click a tile)
 var _favorites_loaded = false
@@ -120,7 +134,20 @@ func _cc_build():
 	_rules_btn.focus_mode = Control.FOCUS_NONE
 	add_child(_rules_btn)
 	_rules_btn.connect("pressed", self, "_cc_toggle_rules")
+
+	_filter_btn = Button.new()
+	_filter_btn.focus_mode = Control.FOCUS_NONE
+	add_child(_filter_btn)
+	_filter_btn.connect("pressed", self, "_cc_next_filter")
+	_empty_label = Label.new()
+	_empty_label.align = Label.ALIGN_CENTER
+	_empty_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_empty_label.hide()
+	add_child(_empty_label)
+	add_child(LateProcess.new())
+
 	_cc_load_state()
+	_cc_show_filter_name()
 
 	_cc_ready = true
 	_apply_static_layout()
@@ -157,12 +184,15 @@ func _apply_static_layout():
 	var grid_y = GRID_BOTTOM - grid_h
 	var search_y = grid_y - 15
 	var random_w = 58
-	var search_w = COL_W - random_w - 4
+	var filter_w = 58
+	var search_w = COL_W - random_w - filter_w - 8
 	_place(searchBar.line_edit, COL_X, search_y, search_w, 12)
 	_place(searchBar.clear_button, COL_X + search_w - 42, search_y, 41, 12)
+	_place(_filter_btn, COL_X + search_w + 4, search_y, filter_w, 12)
 	_place(searchBar.random_button, COL_X + COL_W - random_w, search_y, random_w, 12)
 	_place(searchBar.show_all_button, -200, search_y, 61, 12)
 	_place(scroll_container, COL_X, grid_y, COL_W, grid_h)
+	_place(_empty_label, COL_X, grid_y + 24, COL_W, 24)
 	# minimise button: beside the rules when open, a bar over the roster when minimised
 	_rules_btn.visible = game_settings_panel_container.visible
 	if _rules_min:
@@ -304,6 +334,7 @@ func _cc_relayout_now():
 		_apply_layout()
 		# taken after: favourites may have reordered the tiles
 		_layout_sig = _cc_layout_sig()
+		_cc_filter_tiles()
 
 
 func _process(delta):
@@ -369,14 +400,71 @@ func _cc_load_state():
 	if parsed.error == OK and parsed.result is Dictionary:
 		var v = parsed.result.get("rules_minimised", false)
 		_rules_min = typeof(v) == TYPE_BOOL and v
+		var filter = parsed.result.get("filter", "all")
+		if filter in FILTERS:
+			_filter = filter
 
 
 func _cc_save_state():
 	var f = File.new()
 	if f.open(STATE_PATH, File.WRITE) != OK:
 		return
-	f.store_string(JSON.print({"rules_minimised": _rules_min}, "  "))
+	f.store_string(JSON.print({"rules_minimised": _rules_min, "filter": _filter}, "  "))
 	f.close()
+
+
+# ---------- roster filter ----------
+
+func _cc_next_filter():
+	_filter = FILTERS[(FILTERS.find(_filter) + 1) % FILTERS.size()]
+	_cc_show_filter_name()
+	scroll_container.scroll_vertical = 0
+	_cc_save_state()
+
+
+# Gold while some characters are filtered out, so it's clear why they're missing.
+func _cc_show_filter_name():
+	_filter_btn.text = FILTER_NAMES[_filter]
+	for key in ["font_color", "font_color_hover"]:
+		if _filter == "all":
+			_filter_btn.remove_color_override(key)
+		else:
+			_filter_btn.add_color_override(key, Color("ffd54a"))
+
+
+func _cc_in_filter(button):
+	match _filter:
+		"favorites":
+			return _cc_is_favorite(button)
+		"base":
+			return not isCustomChar(button.name)
+		"modded":
+			return isCustomChar(button.name)
+	return true
+
+
+# Called by LateProcess after the search bar has shown the tiles matching the
+# search: hide the ones outside the filter too, so both apply together.
+func _cc_filter_tiles():
+	if not _cc_ready or not loaded_mods or not is_visible_in_tree():
+		return
+	var empty = _filter != "all"
+	if empty:
+		for b in bttContainer.get_children():
+			if not (b is Button):
+				continue
+			if _cc_in_filter(b):
+				empty = false
+				continue
+			b.hide()
+			# online, the game only disables characters the opponent doesn't have
+			# while their tile is visible: do it here, or Random could pick one
+			if not _char_is_available_cached(b.name):
+				b.disabled = true
+	if _empty_label.visible != empty:
+		_empty_label.visible = empty
+	if empty:
+		_empty_label.text = FILTER_EMPTY[_filter]
 
 
 # Changes whenever the tiles need laying out again.
