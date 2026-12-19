@@ -1,3 +1,5 @@
+![Your Only Select logo](images/logo.png)
+
 # Your Only Select
 
 I absolutely love the new character art banners, but I hated how much of that artwork was covered by the character select screen. So I decided to make this mod!
