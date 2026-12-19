@@ -1,64 +1,93 @@
+# Your Only Select
+
 ![Your Only Select logo](images/logo.png)
 
-# Your Only Select
+A character select overhaul for **Your Only Move Is HUSTLE** that keeps both fighters' art in view.
+
+**[Get it on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3857049783)**
+
+| Before | After |
+| :---: | :---: |
+| ![The original character select screen, with the roster covering both fighters' art](images/before.png) | ![The same screen with Your Only Select: the roster sits in a center column and both fighters are fully visible](images/after.png) |
 
 I absolutely love the new character art banners, but I hated how much of that artwork was covered by the character select screen. So I decided to make this mod!
 
-**Your Only Select** reworks the character select screen in **Your Only Move Is HUSTLE** so you can see both fighters' art, use custom wordmarks, favourite characters, filter the roster, and **RESELECT** your character in local matches.
+## Features
+
+- **Center column roster:** the character grid sits under the match settings, out of the way of the art.
+- **Roster filter:** switch between **All**, **Favorites**, **Base** and **Modded** characters. It works together with the search bar.
+- **Favourites:** right-click a character to star it and pin it to the top. Right-click again to remove it.
+- **Minimizable match rules:** click **-** next to the rules to hide them and double the roster's height.
+- **Reselect (local matches):** click a fighter's side to take back that pick and choose again.
+- **Wordmarks:** a picked character's name slides in under their art in their player's color.
+- **Readable tiles:** every tile is the same size, long names scroll when you hover, and picks get 1P / 2P tags.
+
+Your favourites, filter and minimized rules are remembered between sessions.
 
 ## Install
 
-1. Build the zip: `python tools/pack_mod.py` (creates `YourOnlySelect.zip`), or zip the `YourOnlySelect` folder yourself so the zip contains the folder.
-2. Put `YourOnlySelect.zip` in the game's `mods` folder (for Steam: `steamapps/common/YourOnlyMoveIsHUSTLE/mods`).
+### Steam Workshop
+
+1. Subscribe on the [Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3857049783).
+2. Turn mods on in the game and restart it.
+
+### Manual
+
+You need [Python 3](https://www.python.org/downloads/) to build the zip.
+
+1. Download or clone this repository.
+2. In its folder, build the mod straight into the game's `mods` folder:
+
+   ```sh
+   python tools/pack_mod.py "C:\Program Files (x86)\Steam\steamapps\common\YourOnlyMoveIsHUSTLE\mods"
+   ```
+
+   Change the path if your game is installed somewhere else.
 3. Turn mods on in the game and restart it.
 
-`python tools/pack_mod.py <path to mods folder>` builds the zip and copies it there in one step.
+Use one method or the other. If you have both, the Workshop version replaces the manual one.
 
-## Features
+## Options
 
-- **Roster in a center column.** The character grid sits under the match settings, so both fighters' select art stays visible.
-- **Search bar.** The search bar above the roster is still there: start typing a name and the roster filters instantly, so you never have to scroll through a huge character list.
-- **Favourites.** Right-click a character to favourite it. Favourites get a gold star, are pinned to the top of the roster, and are saved between sessions. Right-click again to remove it.
-- **Roster filter.** Click the button next to the search bar to switch between **All**, **Favorites**, **Base** and **Modded** characters. The button turns gold while some characters are filtered out. It works together with the search bar, and your choice is remembered.
-- **Minimizable match rules.** Click the **-** next to the match rules to minimize them: the roster grows to twice as many rows. Click **match rules +** to bring them back. Your choice is remembered.
-- **Wordmarks.** A picked character's name slides in under their art in their player's color. Character authors can ship a custom logo too.
-- **Change your pick (local matches).** Click a fighter's side to deselect them. Their art and wordmark slide away and that player can pick again.
-- **Readable tiles.** Every tile is the same size and shows the character's portrait. Long names are trimmed with `..` (hover to scroll the full name), and picked characters get 1P / 2P tags.
-- **Tidier sides.** P1 / P2 sit above the ring, with the styles buttons along the bottom.
+Open **Mod Options → Your Only Select**. Changes apply right away.
 
-## Mod Options
+| Option | Values | Default |
+| --- | --- | --- |
+| Roster columns | 2 to 4 | 4 |
+| Portrait opacity | 0 to 100% | 70% |
+| Portrait framing | **Fit to tile** trims empty space around portraits. **Legacy** keeps their original size and spacing. | Fit to tile |
 
-Open **Mod Options → Your Only Select**. Changes apply right away on the character select screen.
+## Compatibility
 
-- **Roster columns** range from 2 to 4 and default to 4.
-- **Portrait opacity** ranges from 0 to 100% and defaults to 70%.
-- **Portrait framing** defaults to **Fit to tile**, which trims empty space around the portraits. **Legacy** uses each portrait's original size and spacing.
+- **Online:** should work online! It's client-side, so your opponent doesn't need it. Online picks stay hidden until the match starts.
+- **Character mods:** works with the built-in Char Loader and mods that call `addCustomChar`, including ones that draw their own select portrait, such as Gyre.
+- **CharPortraitButton:** its tiles get the same look as every other tile.
+- **Mod Options:** also fixes a bug where the open page was blank after reopening the Mod Options window. This applies to every mod's page.
 
-## Online
+## For character authors
 
-Should work online! It's client-side, so your opponent doesn't need it. Online picks stay hidden until the match starts.
+You can give your fighter a custom logo and roster portrait. Put these PNGs next to the `.tscn` file you pass to `addCustomChar`. All of them are optional.
 
-## For character mod authors
+For a scene named `MyFighter.tscn`:
 
-You can give your fighter a custom name logo and roster portrait. Put the PNGs next to the `.tscn` file you pass to `addCustomChar`.
+| File | What it does |
+| --- | --- |
+| `MyFighter_wordmark.png` | Logo tinted in the player's color (P1 purple, P2 red). Use white artwork on a transparent background. |
+| `MyFighter_wordmark_color.png` | Logo that keeps your original colors. Used instead of the tinted one if you include both. |
+| `MyFighter_tile.png` | Roster portrait for **Fit to tile** mode. The whole PNG is shown, so you choose the crop. |
 
-If your scene is `MyFighter.tscn`, use the matching filenames below.
-
-- **`MyFighter_wordmark.png`** uses the player's color (P1 purple or P2 red). Use white artwork on a transparent background.
-- **`MyFighter_wordmark_color.png`** keeps your original colors. If you include both versions, this one wins.
-- **`MyFighter_tile.png`** is the roster portrait in **Fit to tile** mode. The mod shows the whole PNG, so you can choose the crop yourself.
-
-Both wordmark versions scale to fit a 178 × 40 box. If the folder contains just one fighter, you can use the shorter names `wordmark.png`, `wordmark_color.png`, and `tile.png`. Files named after the scene take priority over the shorter names.
-
-All three files are optional. By default, the mod shows the fighter's name in the player's color and uses their regular portrait.
-
-## Compatibility notes
-
-- Works with Char Loader (built into the game) and character mods that call `addCustomChar`.
-- CharPortraitButton: its tiles get the same look as every other tile.
-- Character mods that draw their own select portrait (for example Gyre): when a pick changes, the old portrait is cleared so it can't stay on screen.
-- Fixes a Mod Options bug for every mod's page: the open page now shows again when the Mod Options window is reopened.
+Logos scale to fit a 178 × 40 box. If the folder has just one fighter, you can use `wordmark.png`, `wordmark_color.png` and `tile.png` instead. Files named after the scene take priority.
 
 ## Development
 
-`tools/check_log.ps1` prints any lines in the game's log (`%APPDATA%\YourOnlyMoveIsHUSTLE\logs\godot.log`) that mention this mod or script errors from it.
+The mod's code is in [`YourOnlySelect/`](YourOnlySelect). Run `python tools/pack_mod.py` without a path to build `YourOnlySelect.zip` in this folder.
+
+After running the game, use this to show log lines and script errors from the mod:
+
+```powershell
+.\tools\check_log.ps1
+```
+
+## Feedback
+
+Found a bug or have an idea? [Open an issue](https://github.com/lopezey/YourOnlySelect/issues) and list the other mods you have on.
