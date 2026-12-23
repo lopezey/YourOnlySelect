@@ -4,7 +4,7 @@
 
 A character select overhaul for **Your Only Move Is HUSTLE** that keeps both fighters' art in view.
 
-**[Get it on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3857049783)**
+**[Get it on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3857049783)** or **[download it from GitHub](https://github.com/lopezey/YourOnlySelect/releases/latest)**
 
 | Before | After |
 | :---: | :---: |
@@ -31,7 +31,15 @@ Your favourites, filter and minimized rules are remembered between sessions.
 1. Subscribe on the [Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3857049783).
 2. Turn mods on in the game and restart it.
 
-### Manual
+### GitHub release
+
+1. Download **[YourOnlySelect.zip](https://github.com/lopezey/YourOnlySelect/releases/latest/download/YourOnlySelect.zip)**. Don't unzip it.
+2. Put it in the game's `mods` folder (`...\YourOnlyMoveIsHUSTLE\mods\YourOnlySelect.zip`).
+3. Turn mods on in the game and restart it.
+
+You'll need to download new versions yourself.
+
+### From source
 
 You need [Python 3](https://www.python.org/downloads/) to build the zip.
 
@@ -45,7 +53,7 @@ You need [Python 3](https://www.python.org/downloads/) to build the zip.
    Change the path if your game is installed somewhere else.
 3. Turn mods on in the game and restart it.
 
-Use one method or the other. If you have both, the Workshop version replaces the manual one.
+Use one method or the other. If you have both, the Workshop version replaces the other one.
 
 ## Options
 
